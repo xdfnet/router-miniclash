@@ -44,7 +44,7 @@ mihomo -t -d /etc/miniclash -f /etc/miniclash/config.yaml   # 改完配置必跑
 - 在 rules 顶部注入例外（Apple/微软走代理、hf-mirror/小红书/sun-clan/boost1.shop/dl.google.com 强制直连、**地图瓦片 `ls.apple.com`/`apple-mapkit.com` 强制直连**）；**每条规则的原因与实测数据记在 [docs/domain-rules.md](docs/domain-rules.md)**，改规则先读它。对无指纹的 flow 节点注入 `client-fingerprint: firefox`。
 
 **单池择优（2026-10-29 起，取代原来的"组内核 url-test + 跨国 judge"两层）**：
-1. 择优：[judge.sh](root/usr/share/miniclash/judge.sh)（cron 每 15 分钟）以**真实下载带宽**为判据——[probe.sh](root/usr/share/miniclash/probe.sh) 经 config.yaml 的 `listeners` 段（每个节点一个钉死的本地端口）**串行**实测 1MB 下载速度，节点分取最近 4 次中位数；连续 2 次同一候选领先 25% 才经 API（9090，secret 在 `/etc/miniclash/api_secret`）PUT 切换。当前节点带宽掉到最优的 1/3 以下时**单轮即切**（快速通道，慢节点不等 30 分钟）。
+1. 择优：[judge.sh](root/usr/share/miniclash/judge.sh)（cron 每 30 分钟）以**真实下载带宽**为判据——[probe.sh](root/usr/share/miniclash/probe.sh) 经 config.yaml 的 `listeners` 段（每个节点一个钉死的本地端口）**串行**实测 1MB 下载速度，节点分取最近 4 次中位数；连续 2 次同一候选领先 25% 才经 API（9090，secret 在 `/etc/miniclash/api_secret`）PUT 切换。当前节点带宽掉到最优的 1/3 以下时**单轮即切**（快速通道，慢节点不等 60 分钟）。
 2. 自愈：[guard.sh](root/usr/share/miniclash/guard.sh) 用 mihomo delay API 探活当前节点，不通就按 judge 写的 `/tmp/miniclash_rank` 从前往后找第一个活的 PUT 过去（实测 2 秒）。watchdog 每 60s 调一次，judge 每轮开头也调一次兜底。**没有 url-test 组后内核不再维护 alive，探活必须自己做。**
 3. 开机/重启时 init.d 以 `BOOT=1` 前台跑一次 judge（测全部 16 个节点，约 5 分钟），绕过防抖直选最优节点。
 4. 为什么不用内核 url-test：它按延迟选，实测它选中的恰是组内带宽最差的节点（2026-10-29：新加坡1 到 dl.google.com 111KB/s，同批新加坡7 829KB/s）。详见 [docs/pool-selection.md](docs/pool-selection.md)。

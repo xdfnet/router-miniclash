@@ -100,6 +100,21 @@ start()
 11. BOOT=1 前台跑一次 judge —— 实测带宽直接进当前最优节点（开机直选，绕过双确认；16 节点串行测速约 5 分钟）
 ```
 
+## 停止序列
+
+```
+stop()
+ 1. stop_watchdog —— 停后台探活循环
+ 2. dns_stop + ipt_stop —— 撤 dnsmasq 注入、删 MINICLASH 链（PREROUTING 里的跳转一并摘掉）
+ 3. kill 内核（1s 后仍在则 kill -9）
+ 4. 恢复 WAN GSO/TSO 默认值
+ 5. 对称卸掉 start() 第 10 步装的 cron —— judge + meter 两行都删，并重启 cron
+```
+
+第 5 步是 2026-12-07 补的：此前 stop() 只停内核，cron 留着——judge/meter 在内核不在时继续空跑
+（探活全失败），而下次 start() 的 `sed -i '/judge\.sh/d'` 会把**手工注释掉的** judge 行删掉重写，
+等于 stop 的状态被 start 悄悄撤销。start 装哪几行、stop 就卸哪几行，模式串是同一对。
+
 ## 配置生成（gen_config）四个要点
 
 **① 头部自有，节点/规则直通**：端口 / DNS / API 三块由脚本写死；上传订阅的 proxies（仅日+新 16 节点）与 rules 原样交给内核，订阅自带的 port/dns 等段 awk 不输出——保证运行时行为可预期。

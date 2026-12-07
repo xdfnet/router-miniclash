@@ -367,6 +367,11 @@ stop() {
     pidof mihomo >/dev/null 2>&1 && killall -9 mihomo 2>/dev/null
     # 清理 GSO/TSO 开关（恢复路由器默认值）
     ethtool -K eth1 gso on tso on 2>/dev/null
+    # 对称卸掉 start() 装的 cron（同一对模式串，start 装、stop 卸）
+    # 不卸的后果（2026-12-07 实测）：stop 后 judge/meter 继续空跑（内核不在，探活全失败）；
+    # 更麻烦的是下次 start() 的 sed 会把手工注释的 judge 行删掉重写——stop 的状态被悄悄撤销。
+    sed -i '/judge\.sh/d; /meter\.sh/d' /etc/crontabs/root 2>/dev/null
+    /etc/init.d/cron restart 2>/dev/null
     log "已停止"
     return 0
 }
