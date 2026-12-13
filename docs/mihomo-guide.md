@@ -1,6 +1,6 @@
 # mihomo 内核使用说明（MiniClash 视角）
 
-MiniClash 不翻译任何协议，直接用 mihomo 内核的能力。本文对照 mihomo 官方文档（[meta-docs](https://github.com/metacubex/meta-docs)，按 2026-09 版整理）把内核每个模块讲清楚：**官方语义是什么 → MiniClash 怎么用的 → 怎么验证**。内核版本 v1.19.30。
+MiniClash 不翻译任何协议，直接用 mihomo 内核的能力。本文对照 mihomo 官方文档（[meta-docs](https://github.com/metacubex/meta-docs)，按 2026-09 版整理）把内核每个模块讲清楚：**官方语义是什么 → MiniClash 怎么用的 → 怎么验证**。内核版本 v1.19.35。
 
 - 运行时配置文件：`/etc/miniclash/config.yaml`（由 `/etc/init.d/miniclash` 的 `gen_config()` 生成）
 - 设计全貌见 [architecture.md](architecture.md)
