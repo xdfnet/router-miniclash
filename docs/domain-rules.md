@@ -68,7 +68,6 @@
 |---|---|---|
 | `boost1.shop` | 机场自己的订阅服务器。部分出口节点到它被**丢弃式封锁**（连上不回数据），换到被封锁的节点就拉不到订阅、查不了流量 | 2026-10-27：日本1/3/4/8 走代理 10s 无响应；8 个新加坡节点与直连都 200；直连 0.8s |
 | `dl.google.com` | Chrome 全平台更新包 266MB。该域名解析到**中国移动 CDN**（120.253.x），国内直连极快；走代理是绕地球 | 2026-10-29：路由器直连 4.6MB/s vs 走代理 0.1MB/s（差 30 倍），走代理必超时 |
-| `vsassets.io` | VS Code 扩展资产 CDN，Akamai 国内节点（23.49.x / 23.200.x） | 2026-10-29：根路径直连 0.26s vs 代理 0.30~1.5s；同族 `marketplace.visualstudio.com` 真实 .vsix 包直连 575KB/s vs 代理 52KB/s（11 倍） |
 | `delivery.mp.microsoft.com` | Edge 下载 CDN，国内联通节点 | 直连 0.18s vs 代理 0.40s；2026-12-13 真实 Edge 包复测：直连 9.1~10.8MB/s vs 代理 0.06~0.39MB/s |
 | `prss.microsoft.com` | VSCode 更新包下载 CDN（`vscode.download.prss.microsoft.com`）。**曾于 2026-11-13 改成走代理**（当时落点 118.253.198.2 直连只有 258KB/s），2026-12-13 复核后改回 DIRECT | 2026-12-13 真实 568MB 更新包：直连 **7.6~7.7MB/s**（落点 111.132.47.196，7 次一致）vs 代理 1.68MB/s（日本1）/ 0.68MB/s（日本4）/ 0.12MB/s（新加坡4）。**但 15 分钟后国内 DNS 的落点轮换到 61.170.59.69，直连掉到 0.59~0.64MB/s**（快落点仍 7.0~7.4MB/s）——慢落点与代理持平、快落点远胜，故保留 DIRECT。**教训：CDN 落点会轮换，"国内落点=能直连"必须用真实大文件量，且隔段时间复测** |
 | `hf-mirror.com` | HuggingFace 镜像站，解析到东京 SAKURA，国内可直连 | — |
@@ -195,11 +194,11 @@
 | `claude.ai` | 54 MB | — | 通 | **必须代理** |
 | `cdn.nuphy.io` | 33 MB | 163.181.77.216（阿里云 CDN）1.50s | 1.69s | 边际收益（省 0.2s），未加 |
 | `szxiaozi.com` | 17 MB | 119.28.67.219（腾讯云）连接被重置 | 通 | 直连不通，保持代理 |
-| `swiftlang.gallerycdn.vsassets.io` | 12 MB | 23.49.104.53（Akamai）0.26~0.29s | 0.30~1.5s | **已加 `vsassets.io` DIRECT**（2026-10-29；同族 .vsix 真实包直连快 11 倍） |
+| `swiftlang.gallerycdn.vsassets.io` | 12 MB | 23.49.104.53（Akamai）0.26~0.29s | 0.30~1.5s | **当天加了又撤**（2026-10-29；同族 .vsix 真实包直连快 11 倍，几小时后用 vsassets.io 自己的包复测代理快 120 倍，见第五节） |
 | `imagine-public.x.ai` | 4 MB | 157.240.8.50 超时 | 0.75s | **必须代理** |
 
 结论：这批里真正值得干预的只有 `dl.google.com`（100 倍差距，已加），
-`vsassets.io` 次之（同族真实包 11 倍，已加）；
+`vsassets.io` 次之（同族真实包 11 倍，当天加了又撤）；
 `cdn.nuphy.io` 与 `res.public.onecdn.static.microsoft` 收益都在百毫秒级、周流量几十 MB，
 按"没带来提速就是没收益"的判据**不写规则**。
 
