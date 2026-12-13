@@ -98,6 +98,7 @@
 | `dns.nameserver-policy` 的 `rule-set:cn` | 国内域名用国内 DoH 直连解析 | 不给国内域名套国外 DoH |
 | `dns.fake-ip-filter` | `+.lan` / `+.local` / `+.myzxdy.top` 不 fake-ip | 内网域名给真 IP |
 | `dns.fake-ip-filter` 的 `+.qq.com` | 腾讯域名给真实 IP | **UDP 黑洞**：`ipt_start` 只劫持 TCP（`-p tcp -j REDIRECT`），UDP 不劫持；而 fake-ip 的 `198.18.0.0/16` 在路由表里被丢给 WAN 上游（`ip route get 198.18.0.115` → `via 192.168.1.1 dev eth1`），上游不认识这个保留段直接丢弃。2026-12-13 实测：iPad mini 打王者荣耀，对局端口 5008/5010 的 UDP 共上千个包全部 `[UNREPLIED]`，app 内「互联网延迟」500ms（TCP 侧 32ms 正常）。给真实 IP 后 UDP 直连；`qq.com` 本就 DIRECT，分流不变 |
+| `dns.fake-ip-filter` 的 6 个 NTP 域名 | `time.apple.com` / `time.cloudflare.com` / `time.google.com` / `time.windows.com` / `ntp.aliyun.com` / `+.pool.ntp.org` 给真实 IP | 同一个机制的 UDP 黑洞，只是端口换成 123：2026-12-13 实测这 6 个域名经 mihomo 全部返回 fake-ip（`time.apple.com` → `198.18.0.42`，与 conntrack 里 iPad 的 NTP 目标一致）。时间同步黑洞会让设备时钟漂移，久了影响证书验证 |
 | `dns.proxy-server-nameserver` | 节点服务器域名用真实 DNS | 避免 fake-ip 化导致内核解析节点时死循环 |
 | dnsmasq drop-in 的 `host-record=localhost.weixin.qq.com,127.0.0.1` | 微信桌面端的本地服务固定答 127.0.0.1 | 走 fake-ip 会把流量劫到路由器，路由器连自己的 127.0.0.1 → `connection refused`（2026-10-26 实测每天 440 次） |
 
