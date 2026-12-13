@@ -97,6 +97,7 @@
 | `dns.direct-nameserver` | DIRECT 命中的域名用国内 DNS（223.5.5.5 / 119.29.29.29）解析 | 默认跟随 `nameserver`（国外 DoH 经节点），会把 `dl.google.com` 解析到 **142.251.x 境外 IP**，直连必然超时（2026-10-29 实测）。国内 DNS 给的是 120.253.x 国内 CDN 节点。同样保证 `ls.apple.com` 落到 Apple 的国内 CDN（阿里/移动）而非境外边缘 |
 | `dns.nameserver-policy` 的 `rule-set:cn` | 国内域名用国内 DoH 直连解析 | 不给国内域名套国外 DoH |
 | `dns.fake-ip-filter` | `+.lan` / `+.local` / `+.myzxdy.top` 不 fake-ip | 内网域名给真 IP |
+| `dns.fake-ip-filter` 的 `+.qq.com` | 腾讯域名给真实 IP | **UDP 黑洞**：`ipt_start` 只劫持 TCP（`-p tcp -j REDIRECT`），UDP 不劫持；而 fake-ip 的 `198.18.0.0/16` 在路由表里被丢给 WAN 上游（`ip route get 198.18.0.115` → `via 192.168.1.1 dev eth1`），上游不认识这个保留段直接丢弃。2026-12-13 实测：iPad mini 打王者荣耀，对局端口 5008/5010 的 UDP 共上千个包全部 `[UNREPLIED]`，app 内「互联网延迟」500ms（TCP 侧 32ms 正常）。给真实 IP 后 UDP 直连；`qq.com` 本就 DIRECT，分流不变 |
 | `dns.proxy-server-nameserver` | 节点服务器域名用真实 DNS | 避免 fake-ip 化导致内核解析节点时死循环 |
 | dnsmasq drop-in 的 `host-record=localhost.weixin.qq.com,127.0.0.1` | 微信桌面端的本地服务固定答 127.0.0.1 | 走 fake-ip 会把流量劫到路由器，路由器连自己的 127.0.0.1 → `connection refused`（2026-10-26 实测每天 440 次） |
 
